@@ -1,0 +1,18 @@
+name: netprobe
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL to probe
+        default: https://proxy.polycu.cc.cd/
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: HTTP headers
+        run: |
+          curl -sS -m 20 -D - -o /dev/null "https://proxy.polycu.cc.cd/" 2>&1 | head -40
+          echo "=== WS upgrade ==="
+          curl -sS -m 20 -D - -o /dev/null -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "https://proxy.polycu.cc.cd/?ed=2560" 2>&1 | head -40
+          echo "=== plain / with CF resolve ==="
+          curl -sS -m 20 -o /dev/null -w 'HTTP %{http_code} via %{remote_ip}\n' "https://proxy.polycu.cc.cd/" 2>&1
